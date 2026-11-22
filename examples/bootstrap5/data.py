@@ -122,7 +122,7 @@ def build_sample_db(db, User, Page, Organization, Social, Parent, Child):
     # Create users and assign a random organization to each one
     for i in range(len(first_names)):
         user = User()
-        user.name = f"{first_names[i]} {last_names[i]}"
+        user.fname = f"{first_names[i]} {last_names[i]}"
         user.email = f"{first_names[i].lower()}@example.com"
         user.dob = (
             datetime.date(

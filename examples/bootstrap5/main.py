@@ -13,6 +13,7 @@ from flask_admin.base import AdminIndexView
 from flask_admin.base import expose
 from flask_admin.contrib.fileadmin import FileAdmin
 from flask_admin.contrib.sqla import ModelView
+from flask_admin.form import rules
 from flask_admin.form.fields import Select2Field
 from flask_admin.menu import MenuDivider
 from flask_admin.menu import MenuLink
@@ -20,6 +21,8 @@ from flask_admin.theme import Bootstrap5Theme
 from flask_babel import Babel
 from flask_sqlalchemy import SQLAlchemy
 from wtforms.fields import DateTimeLocalField
+from wtforms.validators import DataRequired
+from wtforms.validators import Email
 
 from examples.bootstrap5.data import all_themes
 from examples.bootstrap5.data import build_sample_db
@@ -67,7 +70,7 @@ class Social(enum.Enum):
 # Models
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.Unicode(64))
+    fname = db.Column(db.Unicode(64))
     email = db.Column(db.Unicode(64))
     active = db.Column(db.Boolean, default=True)
     dob = db.Column(db.Date)
@@ -88,7 +91,7 @@ class User(db.Model):
     organization = db.relationship("Organization", back_populates="users")
 
     def __unicode__(self):
-        return self.name
+        return self.fname
 
     def __repr__(self):
         return self.name
@@ -145,9 +148,9 @@ class CustomView(ModelView):
 
 
 class UserAdmin(CustomView):
-    column_searchable_list = ("name",)
+    column_searchable_list = ("fname",)
     column_filters = (
-        "name",
+        "fname",
         "email",
         "organization",
         "dob",
@@ -164,7 +167,7 @@ class UserAdmin(CustomView):
 
     column_descriptions = {
         "social3": "The social status of the user",
-        "daily_reminder": "Daily Reminder",
+        "daily_reminder": "This is a Description of daily reminder",
     }
 
     column_choices = {
@@ -174,24 +177,27 @@ class UserAdmin(CustomView):
     export_types = ["csv", "xlsx"]
 
     column_editable_list = [
-        "name",
+        "fname",
         "email",
         "active",
         "dob",
         "daily_reminder",
         "social",
         "social3",
+        "social4",
         "organization",
         "created_at",
     ]
     form_columns = [
-        "name",
+        "fname",
         "email",
         "active",
         "dob",
         "daily_reminder",
         "daily_reminder",
         "social",
+        "social3",
+        "social4",
         "organization_id",
         "created_at",
     ]
@@ -204,20 +210,62 @@ class UserAdmin(CustomView):
             "coerce": int,
             "label": "Organization",
             "description": "select an organization for this user",
-        }
+        },
+        "email": {"validators": [DataRequired(), Email()]},
     }
+
+    form_widget_args = {"fname": {"placeholder": "Enter your name"}}
 
     can_view_details = True
     can_set_page_size = True
     page_size = 3
     page_size_options = (3, 10, 20, 50, 100)
 
+    form_create_rules = [
+        rules.FieldSet(
+            (
+                rules.Row(
+                    "fname", rules.Group("email", prepend="+", append="@example.com")
+                ),
+                "active",
+                "dob",
+                rules.Group(
+                    "daily_reminder",
+                    prepend={
+                        "type": "html",
+                        "html": """<span class="input-group-text">
+                                      <i class="fa fa-clock"></i>
+                                </span>""",
+                    },
+                ),
+            ),
+            header="Personal",
+        ),
+        rules.Group(
+            "fname",
+            append=(
+                {"type": "field", "name": "social"},
+                {"type": "field", "name": "social3"},
+                {"type": "field", "name": "social4"},
+                #   {'type': 'field', 'name': 'fname'},
+                #   {'type': 'field', 'name': 'email'},
+                {"type": "text", "text": "#"},
+            ),
+        ),
+        # 'social',
+        # 'social3',
+        # 'social4',
+        rules.Header("Organization"),
+        # rules.Field("organization_id"),
+    ]
+    form_edit_rules = form_create_rules
+
     def _organization_id_choices(self):
         return [(o.id, f"{o.name} ({o.shortname})") for o in Organization.query.all()]
 
     def make_form(self, create_or_edit_form, obj=None):
         form = create_or_edit_form(obj)
-        form.organization_id.choices = self._organization_id_choices()
+        # form.organization_id.choices = self._organization_id_choices()
         return form
 
     def create_form(self, obj=None):

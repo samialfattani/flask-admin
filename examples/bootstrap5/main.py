@@ -15,6 +15,7 @@ from flask_admin.contrib.fileadmin import FileAdmin
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.form import rules
 from flask_admin.form.fields import Select2Field
+from flask_admin.form.upload import FileUploadField
 from flask_admin.menu import MenuDivider
 from flask_admin.menu import MenuLink
 from flask_admin.theme import Bootstrap5Theme
@@ -89,6 +90,7 @@ class User(db.Model):
         db.Integer, db.ForeignKey("organization.id"), nullable=False
     )
     organization = db.relationship("Organization", back_populates="users")
+    attachment = db.Column(db.String(256), nullable=True)
 
     def __unicode__(self):
         return self.fname
@@ -168,6 +170,7 @@ class UserAdmin(CustomView):
     column_descriptions = {
         "social3": "The social status of the user",
         "daily_reminder": "This is a Description of daily reminder",
+        # "attachment": "The attachment of the user"
     }
 
     column_choices = {
@@ -188,21 +191,17 @@ class UserAdmin(CustomView):
         "organization",
         "created_at",
     ]
-    form_columns = [
-        "fname",
-        "email",
-        "active",
-        "dob",
-        "daily_reminder",
-        "daily_reminder",
-        "social",
-        "social3",
-        "social4",
-        "organization_id",
-        "created_at",
-    ]
 
-    form_overrides = {"organization_id": Select2Field, "created_at": DateTimeLocalField}
+    form_overrides = {
+        "organization_id": Select2Field,
+        "created_at": DateTimeLocalField,
+    }
+
+    form_extra_fields = {
+        "attachment": FileUploadField(
+            "Attachment", description="The attachment of the user dwdwd"
+        )
+    }
 
     form_args = {
         "organization_id": {
@@ -255,6 +254,7 @@ class UserAdmin(CustomView):
         # 'social',
         # 'social3',
         # 'social4',
+        "attachment",
         rules.Header("Organization"),
         # rules.Field("organization_id"),
     ]

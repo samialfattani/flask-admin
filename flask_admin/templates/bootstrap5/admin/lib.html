@@ -228,12 +228,12 @@
     {%- set _ = kwargs.update({'class': kwargs['class'] ~ ' is-invalid'}) -%}
   {%- endif -%}
 
-  <div class="mb-3">
+  <div class="mb-3  {{ kwargs.get('column_class', '') }}">
   {%- if is_checkbox -%}
     {%- set _ = kwargs.update({'class': kwargs['class'] ~ ' form-check-input'}) -%}
     {%- set _ = kwargs.update({'role': 'switch'}) -%}
 
-    <div class="mb-0 {{ kwargs.get('column_class', '') }}">
+    <div class="mb-0">
       <div class="form-check form-switch">
           {{ field(**kwargs)|safe }}
 
@@ -249,14 +249,14 @@
       {%- if caller -%}
         {{ caller(form, field, direct_error, kwargs) }}
       {%- endif -%}
-    </div><!-- .mb-3 {{ kwargs.get('column_class', '') }} -->
+    </div>
 
   {%- else -%}
 
     {% set is_select = field.__class__.__name__ in ['Select', 'Select2Field', 'SelectField'] -%}
     {% set _ = kwargs.update({'class': kwargs['class'] ~ (' form-select' if is_select else ' form-control') }) -%}
 
-    <div class="mb-0 {{ kwargs.get('column_class', '') }}">
+    <div class="mb-0">
 
       <label for="{{ field.id }}" class="form-label">{{ field.label.text }}
         {%- if h.is_required_form_field(field) -%}
@@ -269,7 +269,7 @@
       {%- if caller -%}
         {{ caller(form, field, direct_error, kwargs) }}
       {%- endif -%}
-    </div><!-- .mb-3 {{ kwargs.get('column_class', '') }} -->
+    </div>
   {%- endif -%}
 
   {%- if direct_error -%}
